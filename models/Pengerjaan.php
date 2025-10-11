@@ -69,5 +69,8 @@ class Pengerjaan extends \yii\db\ActiveRecord
         return $this->hasOne(DetailSoal::class, ['id' => 'soal_id']);
     }
 
-   
+    public function getJadwal()
+    {
+        return $this->hasOne(Jadwal::class, ['id' => 'sesi_id'])->via('soal');
+    }
 }

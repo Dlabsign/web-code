@@ -22,6 +22,13 @@ $config = [
         'user' => [
             'identityClass' => 'app\models\User',
             'enableAutoLogin' => true,
+            'identityCookie' => [
+                'name' => '_identity-mhs', // kasih nama unik
+                'httpOnly' => true,
+            ],
+        ],
+        'session' => [
+            'name' => 'advanced-mhs', // kasih nama unik untuk PHP session
         ],
         'errorHandler' => [
             'errorAction' => 'site/error',

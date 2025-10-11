@@ -22,8 +22,8 @@ class LoginForm extends Model
     {
         return [
             [['nim', 'kode_soal'], 'required'],
-            ['kode_soal', 'integer'],
             ['nim', 'string', 'max' => 50],
+            ['kode_soal', 'integer'],
             ['kode_soal', 'validateKodeSoal'],
         ];
     }
@@ -38,6 +38,18 @@ class LoginForm extends Model
             'kode_soal' => 'Kode Soal',
         ];
     }
+
+    /**
+     * Ambil user berdasarkan NIM
+     */
+    // protected function getUser()
+    // {
+    //     if ($this->_user === false) {
+    //         $this->_user = Mahasiswa::findOne(['nim' => $this->nim]);
+    //     }
+    //     return $this->_user;
+    // }
+
     protected function getUser()
     {
         if ($this->_user === false) {
@@ -45,21 +57,36 @@ class LoginForm extends Model
         }
         return $this->_user;
     }
+
+
     /**
-     * Validasi semester dengan data di DB
+     * Validasi kode soal dengan data mahasiswa
      */
     public function validateKodeSoal($attribute, $params)
     {
         if (!$this->hasErrors()) {
             $user = $this->getUser();
-            $kodeSoal = DetailSoal::find()->where(['kode_soal' => $this->kode_soal])->one();
 
-            if (!$user || !$kodeSoal) {
-                $this->addError($attribute, 'NIM atau Kode Soal salah.');
+            // if (!$mahasiswa) {
+            //     $this->addError('nim', 'NIM tidak terdaftar.');
+            //     return;
+            // }
+
+            // // cek apakah kode_soal di tabel mahasiswa sesuai
+            // if (empty($mahasiswa->kode_soal) || $mahasiswa->kode_soal != $this->kode_soal) {
+            //     $this->addError($attribute, 'Kode Soal tidak sesuai dengan data mahasiswa.');
+            // }
+
+            if (!$user) {
+                $this->addError('nim', 'NIM tidak terdaftar.');
+                return;
+            }
+
+            if (empty($user->kode_soal) || $user->kode_soal != $this->kode_soal) {
+                $this->addError($attribute, 'Kode Soal tidak sesuai dengan data mahasiswa.');
             }
         }
     }
-
 
     /**
      * Proses login
@@ -67,13 +94,8 @@ class LoginForm extends Model
     public function login()
     {
         if ($this->validate()) {
-            // login user (tanpa rememberMe, session sampai browser ditutup)
             return Yii::$app->user->login($this->getUser(), 0);
         }
         return false;
     }
-
-    /**
-     * Ambil user berdasarkan NIM
-     */
 }
