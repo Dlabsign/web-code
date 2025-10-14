@@ -39,7 +39,6 @@ class DetailSoal extends \yii\db\ActiveRecord
             [['teks_soal', 'data'], 'string'],
             [['skor_maks'], 'number'],
             [['kode_soal'], 'string', 'max' => 50],
-            [['nama_file'], 'string', 'max' => 255],
         ];
     }
 

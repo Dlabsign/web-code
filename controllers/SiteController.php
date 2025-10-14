@@ -17,17 +17,18 @@ class SiteController extends Controller
         return [
             'access' => [
                 'class' => AccessControl::class,
-                'only' => ['index', 'home', 'about', 'contact'],
+                'only' => ['index', 'view', 'create', 'update', 'delete'], // aksi yang dibatasi
                 'rules' => [
                     [
-                        'actions' => ['login', 'error'],
                         'allow' => true,
+                        'roles' => ['@'], // hanya pengguna login
                     ],
-                    [
-                        'actions' => ['index', 'home', 'about', 'contact'],
-                        'allow' => true,
-                        'roles' => ['@'],
-                    ],
+                ],
+            ],
+            'verbs' => [
+                'class' => VerbFilter::class,
+                'actions' => [
+                    'delete' => ['POST'],
                 ],
             ],
         ];
@@ -78,8 +79,7 @@ class SiteController extends Controller
     public function actionLogout()
     {
         Yii::$app->user->logout();
-
-        return $this->goHome();
+        return $this->redirect(['site/login']); // ✅ langsung ke login
     }
 
     public function actionContact()

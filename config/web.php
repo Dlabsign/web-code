@@ -26,6 +26,8 @@ $config = [
                 'name' => '_identity-mhs', // kasih nama unik
                 'httpOnly' => true,
             ],
+            'loginUrl' => ['site/login'], // kalau belum login otomatis redirect ke sini
+
         ],
         'session' => [
             'name' => 'advanced-mhs', // kasih nama unik untuk PHP session

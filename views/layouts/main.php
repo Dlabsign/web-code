@@ -18,10 +18,13 @@ $this->registerMetaTag(['name' => 'viewport', 'content' => 'width=device-width, 
 $this->registerMetaTag(['name' => 'description', 'content' => $this->params['meta_description'] ?? '']);
 $this->registerMetaTag(['name' => 'keywords', 'content' => $this->params['meta_keywords'] ?? '']);
 $this->registerLinkTag(['rel' => 'icon', 'type' => 'image/x-icon', 'href' => Yii::getAlias('@web/favicon.ico')]);
-$this->registerCssFile('@web/css/output.css', ['depends' => [\yii\web\YiiAsset::class]]);
+$this->registerCssFile(Yii::$app->request->baseUrl . '/css/output.css', [
+    'depends' => [\yii\web\YiiAsset::class],
+]);
 $isLoginPage = Yii::$app->controller->id === 'site' && Yii::$app->controller->action->id === 'login';
 
 ?>
+
 <?php $this->beginPage() ?>
 <!DOCTYPE html>
 <html lang="<?= Yii::$app->language ?>" class="h-100">
@@ -37,57 +40,57 @@ $isLoginPage = Yii::$app->controller->id === 'site' && Yii::$app->controller->ac
     <!-- <?php if (!$isLoginPage): ?>
         <header id="header">
             <?php
-            $brandLabel = '';
-            $sesiId = '';
-            $kodesoal = '';
+                $brandLabel = '';
+                $sesiId = '';
+                $kodesoal = '';
 
-            if (isset($this->params['soal']) && $this->params['soal']) {
-                $soal = $this->params['soal'];
-                if ($soal->matakuliah) {
-                    $brandLabel = Html::encode($soal->matakuliah->nama);
-                    $sesiId = Html::encode($soal->jadwal->sesi);
-                    $kodesoal = Html::encode($soal->kode_soal);
+                if (isset($this->params['soal']) && $this->params['soal']) {
+                    $soal = $this->params['soal'];
+                    if ($soal->matakuliah) {
+                        $brandLabel = Html::encode($soal->matakuliah->nama);
+                        $sesiId = Html::encode($soal->jadwal->sesi);
+                        $kodesoal = Html::encode($soal->kode_soal);
+                    }
                 }
-            }
 
-            NavBar::begin([
-                'brandLabel' => $brandLabel,
-                'brandUrl' => Yii::$app->homeUrl,
-                'options' => ['class' => 'navbar-expand-md navbar-dark bg-dark fixed-top'],
-            ]);
+                NavBar::begin([
+                    'brandLabel' => $brandLabel,
+                    'brandUrl' => Yii::$app->homeUrl,
+                    'options' => ['class' => 'navbar-expand-md navbar-dark bg-dark fixed-top'],
+                ]);
 
-            $menuItems = [];
+                $menuItems = [];
 
-            if ($sesiId) {
-                $menuItems[] = '<li class="nav-item">'
-                    . '<span class="nav-link">Sesi: ' . Html::encode($sesiId) . '</span>'
-                    . '</li>';
-                $menuItems[] = '<li class="nav-item">'
-                    . '<span class="nav-link">Kode Soal: ' . Html::encode($kodesoal) . '</span>'
-                    . '</li>';
-            }
+                if ($sesiId) {
+                    $menuItems[] = '<li class="nav-item">'
+                        . '<span class="nav-link">Sesi: ' . Html::encode($sesiId) . '</span>'
+                        . '</li>';
+                    $menuItems[] = '<li class="nav-item">'
+                        . '<span class="nav-link">Kode Soal: ' . Html::encode($kodesoal) . '</span>'
+                        . '</li>';
+                }
 
-            if (Yii::$app->user->isGuest) {
-                $menuItems[] = ['label' => 'Login', 'url' => ['/site/login']];
-            } else {
-                $menuItems[] =
-                    '<li class="nav-item">'
-                    . Html::beginForm(['/site/logout'], 'post')
-                    . Html::submitButton(
-                        'Logout (' . Html::encode(Yii::$app->user->identity->nim)
-                            . ' / Semester ' . Html::encode(Yii::$app->user->identity->semester) . ')',
-                        ['class' => 'btn btn-link nav-link']
-                    )
-                    . Html::endForm()
-                    . '</li>';
-            }
+                if (Yii::$app->user->isGuest) {
+                    $menuItems[] = ['label' => 'Login', 'url' => ['/site/login']];
+                } else {
+                    $menuItems[] =
+                        '<li class="nav-item">'
+                        . Html::beginForm(['/site/logout'], 'post')
+                        . Html::submitButton(
+                            'Logout (' . Html::encode(Yii::$app->user->identity->nim)
+                                . ' / Semester ' . Html::encode(Yii::$app->user->identity->semester) . ')',
+                            ['class' => 'btn btn-link nav-link']
+                        )
+                        . Html::endForm()
+                        . '</li>';
+                }
 
-            echo Nav::widget([
-                'options' => ['class' => 'navbar-nav ms-auto'],
-                'items' => $menuItems,
-            ]);
+                echo Nav::widget([
+                    'options' => ['class' => 'navbar-nav ms-auto'],
+                    'items' => $menuItems,
+                ]);
 
-            NavBar::end();
+                NavBar::end();
             ?>
         </header>
     <?php endif; ?> -->

@@ -8,7 +8,7 @@ $this->title = 'Sistem Ujian Praktikum Berbasis Website';
 
 <div class="min-h-screen flex flex-row bg-red-600" >
     <!-- KIRI: Logo dan Deskripsi -->
-    <div class="flex flex-col justify-center items-center text-white w-full lg:w-1/2 px-10 py-12">
+    <div class="flex flex-col justify-center items-center  w-full lg:w-1/2 px-10 py-12">
         <img class="h-32 w-auto mb-6 drop-shadow-md" src="<?= Yii::getAlias('@web') ?>/images/logo.png" alt="Logo">
         <h1 class="text-4xl font-extrabold tracking-tight text-white text-center">
             <?= Html::encode($this->title) ?>

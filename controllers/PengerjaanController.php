@@ -3,9 +3,11 @@
 namespace app\controllers;
 
 use app\models\DetailSoal;
+use app\models\Jadwal;
 use app\models\Pengerjaan;
 use app\models\PengerjaanSearch;
 use Yii;
+use yii\filters\AccessControl;
 use yii\web\Response;
 
 use yii\web\Controller;
@@ -22,17 +24,24 @@ class PengerjaanController extends Controller
      */
     public function behaviors()
     {
-        return array_merge(
-            parent::behaviors(),
-            [
-                'verbs' => [
-                    'class' => VerbFilter::className(),
-                    'actions' => [
-                        'delete' => ['POST'],
+        return [
+            'access' => [
+                'class' => AccessControl::class,
+                'only' => ['index', 'view', 'create', 'update', 'delete'], // aksi yang dibatasi
+                'rules' => [
+                    [
+                        'allow' => true,
+                        'roles' => ['@'], // hanya pengguna login
                     ],
                 ],
-            ]
-        );
+            ],
+            'verbs' => [
+                'class' => VerbFilter::class,
+                'actions' => [
+                    'delete' => ['POST'],
+                ],
+            ],
+        ];
     }
 
     public function actionIndex($kode_soal = null, $id = null)
@@ -100,6 +109,107 @@ class PengerjaanController extends Controller
             return ['output' => $output];
         }
     }
+
+    // public function actionMulai($kode_soal, $soal_id = null)
+    // {
+    //     $mahasiswa = \app\models\Mahasiswa::findOne(Yii::$app->user->id);
+    //     if (!$mahasiswa) {
+    //         throw new \yii\web\NotFoundHttpException("Mahasiswa tidak ditemukan.");
+    //     }
+
+    //     $soalList = \app\models\DetailSoal::find()
+    //         ->where([
+    //             // 'sesi_id' => $mahasiswa->sesi_id,
+    //             'kode_soal' => $kode_soal,
+    //         ])->all();
+
+    //     if (empty($soalList)) {
+    //         throw new \yii\web\NotFoundHttpException("Soal tidak ditemukan untuk sesi ini.");
+    //     }
+
+    //     // ambil soal pertama untuk navbar
+    //     $soal = reset($soalList);
+    //     $this->view->params['soal'] = $soal;
+
+    //     // jika POST: proses penyimpanan untuk semua jawaban (array 'jawaban')
+    //     if (Yii::$app->request->isPost) {
+    //         $jawabanArr = Yii::$app->request->post('jawaban', []);
+    //         foreach ($jawabanArr as $soalId => $jawabanTeks) {
+    //             // normalisasi id jadi integer
+    //             $soalId = (int)$soalId;
+    //             // temukan existing record (update) atau buat baru (insert)
+    //             $p = \app\models\Pengerjaan::findOne([
+    //                 'mahasiswa_id' => $mahasiswa->id,
+    //                 'soal_id' => $soalId,
+    //             ]);
+    //             if (!$p) {
+    //                 $p = new \app\models\Pengerjaan();
+    //                 $p->mahasiswa_id = $mahasiswa->id;
+    //                 $p->soal_id = $soalId;
+    //                 $p->kode_soal = $kode_soal;
+    //             }
+    //             $p->jawaban_teks = $jawabanTeks;
+    //             $p->waktu_pengumpulan = date('Y-m-d H:i:s');
+    //             $p->save(false);
+    //         }
+
+    //         Yii::$app->session->setFlash('success', 'Jawaban berhasil disimpan');
+    //         return $this->redirect([
+    //             'pengerjaan/mulai',
+    //             'kode_soal' => $kode_soal,
+    //             'soal_id' => $soal_id
+    //         ]);
+    //     }
+
+    //     // prefill
+    //     $existingAnswers = [];
+    //     $saved = \app\models\Pengerjaan::find()
+    //         ->where(['mahasiswa_id' => $mahasiswa->id, 'kode_soal' => $kode_soal])
+    //         ->all();
+    //     foreach ($saved as $row) {
+    //         $existingAnswers[(int)$row->soal_id] = $row->jawaban_teks;
+    //     }
+
+    //     $detailSoal = DetailSoal::findOne($soal_id);
+
+    //     if (!$detailSoal) {
+    //         throw new NotFoundHttpException("Data soal tidak ditemukan.");
+    //     }
+
+    //     // Ambil jadwal berdasarkan sesi (bukan id)
+    //     $jadwal = Jadwal::find()->where(['sesi' => $detailSoal->sesi_id])->one();
+
+    //     if (!$jadwal) {
+    //         throw new NotFoundHttpException("Data jadwal tidak ditemukan untuk sesi ini.");
+    //     }
+
+    //     // Gabungkan tanggal + waktu
+    //     $waktuMulaiStr = $jadwal->tanggal_jadwal . ' ' . $jadwal->waktu_mulai;
+    //     $waktuSelesaiStr = $jadwal->tanggal_jadwal . ' ' . $jadwal->waktu_selesai;
+
+    //     $waktuMulai = strtotime($waktuMulaiStr);
+    //     $waktuSelesai = strtotime($waktuSelesaiStr);
+    //     $waktuSekarang = time();
+
+    //     // Hitung sisa waktu
+    //     $sisaWaktu = $waktuSelesai - $waktuSekarang;
+
+    //     if ($sisaWaktu <= 0) {
+    //         $pesan = "Waktu sudah habis";
+    //     } else {
+    //         $pesan = "Waktu tersisa: " . gmdate("H:i:s", $sisaWaktu);
+    //     }
+
+    //     return $this->render('mulai', [
+    //         'model' => new \app\models\Pengerjaan(),
+    //         'soalList' => $soalList,
+    //         'existingAnswers' => $existingAnswers,
+    //         'jadwal' => $jadwal,
+    //         'sisaWaktu' => $sisaWaktu > 0 ? $sisaWaktu : 0,
+    //         'pesan' => $pesan,
+    //     ]);
+    // }
+
     public function actionMulai($kode_soal, $soal_id = null)
     {
         $mahasiswa = \app\models\Mahasiswa::findOne(Yii::$app->user->id);
@@ -107,57 +217,87 @@ class PengerjaanController extends Controller
             throw new \yii\web\NotFoundHttpException("Mahasiswa tidak ditemukan.");
         }
 
+        // Ambil semua soal
         $soalList = \app\models\DetailSoal::find()
-            ->where([
-                // 'sesi_id' => $mahasiswa->sesi_id,
-                'kode_soal' => $kode_soal,
-            ])->all();
+            ->where(['kode_soal' => $kode_soal])
+            ->orderBy(['id' => SORT_ASC])
+            ->all();
 
         if (empty($soalList)) {
-            throw new \yii\web\NotFoundHttpException("Soal tidak ditemukan untuk sesi ini.");
+            throw new \yii\web\NotFoundHttpException("Soal tidak ditemukan untuk kode soal ini.");
         }
 
-        // ambil soal pertama untuk navbar
-        $soal = reset($soalList);
-        $this->view->params['soal'] = $soal;
+        $soalPertama = reset($soalList);
+        $this->view->params['soal'] = $soalPertama;
 
-        // jika POST: proses penyimpanan untuk semua jawaban (array 'jawaban')
+        // ==== PROSES SIMPAN JAWABAN ====
         if (Yii::$app->request->isPost) {
             $jawabanArr = Yii::$app->request->post('jawaban', []);
+
+            // Cek apakah jumlah soal sama dengan jumlah jawaban terisi
+            $jumlahSoal = count($soalList);
+            $jumlahTerisi = 0;
+
+            foreach ($soalList as $soal) {
+                $idSoal = $soal->id;
+                if (!empty(trim($jawabanArr[$idSoal] ?? ''))) {
+                    $jumlahTerisi++;
+                }
+            }
+
+            // Jika ada jawaban kosong
+            if ($jumlahTerisi < $jumlahSoal) {
+                Yii::$app->session->setFlash(
+                    'error',
+                    'Semua soal harus dijawab sebelum menyimpan. (' . ($jumlahSoal - $jumlahTerisi) . ' soal belum dijawab)'
+                );
+                return $this->redirect(['pengerjaan/mulai', 'kode_soal' => $kode_soal, 'soal_id' => $soal_id]);
+            }
+
+            // Jika semua soal terisi, lanjut simpan
+            $totalDisimpan = 0;
+
             foreach ($jawabanArr as $soalId => $jawabanTeks) {
-                // normalisasi id jadi integer
                 $soalId = (int)$soalId;
-                // temukan existing record (update) atau buat baru (insert)
+                $jawabanTeks = trim($jawabanTeks);
+
                 $p = \app\models\Pengerjaan::findOne([
                     'mahasiswa_id' => $mahasiswa->id,
                     'soal_id' => $soalId,
                 ]);
+
                 if (!$p) {
                     $p = new \app\models\Pengerjaan();
                     $p->mahasiswa_id = $mahasiswa->id;
                     $p->soal_id = $soalId;
                     $p->kode_soal = $kode_soal;
                 }
+
                 $p->jawaban_teks = $jawabanTeks;
                 $p->waktu_pengumpulan = date('Y-m-d H:i:s');
-                $p->save(false);
+
+                if ($p->save(false)) {
+                    $totalDisimpan++;
+                }
             }
 
-            Yii::$app->session->setFlash('success', 'Jawaban berhasil disimpan');
-            return $this->redirect([
-                'pengerjaan/mulai',
-                'kode_soal' => $kode_soal,
-                'soal_id' => $soal_id
-            ]);
+            Yii::$app->session->setFlash('success', 'Semua jawaban berhasil disimpan (' . $totalDisimpan . ' soal).');
+            return $this->redirect(['pengerjaan/mulai', 'kode_soal' => $kode_soal, 'soal_id' => $soal_id]);
         }
 
-        // Ambil jawaban yang sudah tersimpan untuk prefill
+        // ==== PREFILL JAWABAN ====
         $existingAnswers = [];
         $saved = \app\models\Pengerjaan::find()
             ->where(['mahasiswa_id' => $mahasiswa->id, 'kode_soal' => $kode_soal])
             ->all();
+
         foreach ($saved as $row) {
             $existingAnswers[(int)$row->soal_id] = $row->jawaban_teks;
+        }
+
+        // ==== DEFAULT SOAL YANG AKTIF ====
+        if ($soal_id === null && !empty($soalList)) {
+            $soal_id = $soalPertama->id;
         }
 
         return $this->render('mulai', [
@@ -166,6 +306,7 @@ class PengerjaanController extends Controller
             'existingAnswers' => $existingAnswers,
         ]);
     }
+
 
     // public function actionMulai($kode_soal, $soal_id = null)
     // {
