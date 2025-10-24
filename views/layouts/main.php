@@ -31,7 +31,10 @@ $isLoginPage = Yii::$app->controller->id === 'site' && Yii::$app->controller->ac
 
 <head>
     <title><?= Html::encode($this->title) ?></title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
     <?php $this->head() ?>
+    <?= Html::csrfMetaTags() ?>
 </head>
 
 <body class="d-flex flex-column h-100">
@@ -52,15 +55,12 @@ $isLoginPage = Yii::$app->controller->id === 'site' && Yii::$app->controller->ac
                         $kodesoal = Html::encode($soal->kode_soal);
                     }
                 }
-
                 NavBar::begin([
                     'brandLabel' => $brandLabel,
                     'brandUrl' => Yii::$app->homeUrl,
                     'options' => ['class' => 'navbar-expand-md navbar-dark bg-dark fixed-top'],
                 ]);
-
                 $menuItems = [];
-
                 if ($sesiId) {
                     $menuItems[] = '<li class="nav-item">'
                         . '<span class="nav-link">Sesi: ' . Html::encode($sesiId) . '</span>'
@@ -69,7 +69,6 @@ $isLoginPage = Yii::$app->controller->id === 'site' && Yii::$app->controller->ac
                         . '<span class="nav-link">Kode Soal: ' . Html::encode($kodesoal) . '</span>'
                         . '</li>';
                 }
-
                 if (Yii::$app->user->isGuest) {
                     $menuItems[] = ['label' => 'Login', 'url' => ['/site/login']];
                 } else {
@@ -84,7 +83,6 @@ $isLoginPage = Yii::$app->controller->id === 'site' && Yii::$app->controller->ac
                         . Html::endForm()
                         . '</li>';
                 }
-
                 echo Nav::widget([
                     'options' => ['class' => 'navbar-nav ms-auto'],
                     'items' => $menuItems,

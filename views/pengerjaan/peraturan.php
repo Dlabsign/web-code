@@ -5,7 +5,7 @@ use yii\helpers\Html;
 $this->title = 'Peraturan Praktikum';
 ?>
 
-<div class="min-h-screen d-flex justify-content-center align-items-center bg-red-600 py-5">
+<div class="min-h-screen d-flex justify-content-center align-items-center bg-gray-800 py-5">
     <div class="card shadow-lg border-0 rounded-4 w-75">
         <div class="card-body p-4">
             <div class="row g-4 align-items-start">
@@ -51,7 +51,7 @@ $this->title = 'Peraturan Praktikum';
                     <?= Html::a(
                         '<i class="bi bi-play-circle me-2"></i>Mulai Praktikum',
                         ['pengerjaan/mulai', 'soal_id' => $soal->id ?? $soal->soal_id, 'kode_soal' => $soal->kode_soal],
-                        ['class' => 'btn btn-primary btn-lg px-5 py-2 rounded-pill shadow-sm']
+                        ['class' => 'flex w-full justify-center rounded-lg bg-amber-500 px-6 py-3 text-base font-semibold text-white shadow-sm hover:bg-amber-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-600 transition duration-200']
                     ) ?>
                 <?php else: ?>
                     <p class="text-danger fw-bold">Soal tidak ditemukan.</p>

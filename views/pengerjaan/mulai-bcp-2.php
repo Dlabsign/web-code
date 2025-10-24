@@ -1,146 +1,386 @@
 <?php
 
+use aneeshikmat\yii2\Yii2TimerCountDown\Yii2TimerCountDown;
+use app\models\Jadwal;
 use yii\bootstrap5\ActiveForm;
 use yii\helpers\Html;
 use yii\helpers\Url;
 
+$this->title = "Pengerjaan Soal";
 $this->registerCssFile('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/codemirror.min.css');
 $this->registerJsFile('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/codemirror.min.js', ['depends' => [\yii\web\JqueryAsset::class]]);
 $this->registerJsFile('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/mode/sql/sql.min.js', ['depends' => [\yii\web\JqueryAsset::class]]);
+$this->registerJsFile('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.14/mode/clike/clike.min.js', ['depends' => [\yii\web\JqueryAsset::class]]);
+
+date_default_timezone_set('Asia/Jakarta');
+
+// $jadwal = Jadwal::find()
+//     ->where(['tanggal_jadwal' => date('Y-m-d')])
+//     ->orderBy(['waktu_mulai' => SORT_ASC])
+//     ->one();
+
+$jadwal = Jadwal::find()
+    ->where(['<=', 'tanggal_jadwal', date('Y-m-d')])
+    ->orderBy(['tanggal_jadwal' => SORT_DESC])
+    ->one();
+
+$waktuMulai = strtotime($jadwal->tanggal_jadwal . ' ' . $jadwal->waktu_mulai) * 1000;
+$waktuSelesai = strtotime($jadwal->tanggal_jadwal . ' ' . $jadwal->waktu_selesai) * 1000;
+$waktuSekarang = time() * 1000;
 ?>
 
-<h3>Kerjakan Soal</h3>
+<style>
+    .list-group {
+        height: calc(90vh - 100px);
+        overflow-y: auto;
+        background: #0f172a;
+        border-right: 1px solid #1e293b;
+    }
 
-<?php $kodeSoalParam = Yii::$app->request->get('kode_soal'); ?>
+    .list-group::-webkit-scrollbar {
+        width: 6px;
+    }
 
-<?php if (!empty($soalList)): ?>
-    <div class="row">
-        <!-- KIRI: Daftar Soal -->
-        <div class="col-md-4">
-            <div class="list-group">
-                <?php foreach ($soalList as $index => $soal): ?>
-                    <button type="button"
-                        class="list-group-item list-group-item-action soal-tab"
-                        data-target="soal-<?= $index ?>">
-                        <b>Soal <?= $index + 1 ?></b><br>
-                        <small><?= Html::encode($soal->teks_soal) ?></small>
-                    </button>
-                <?php endforeach; ?>
-            </div>
-        </div>
+    .list-group::-webkit-scrollbar-thumb {
+        background: #334155;
+        border-radius: 3px;
+    }
 
-        <!-- KANAN: Code Editor (Satu form untuk semua soal) -->
-        <div class="col-md-8">
-            <?php $form = ActiveForm::begin([
-                'action' => ['pengerjaan/mulai', 'kode_soal' => $kodeSoalParam],
-                'method' => 'post',
-                'options' => ['id' => 'jawaban-form']
-            ]); ?>
+    .soal-tab {
+        transition: 0.2s;
+        background: transparent;
+        color: gray;
+        border: none;
+    }
 
-            <?php foreach ($soalList as $index => $soal):
-                $soalId = $soal->id ?? $soal->soal_id;
-                $prefill = isset($existingAnswers[$soalId]) ? $existingAnswers[$soalId] : '';
-            ?>
-                <div id="soal-<?= $index ?>" class="soal-content" style="display:none;">
-                    <div class="mb-3 p-3 border rounded">
-                        <p><b>Teks Soal:</b> <?= Html::encode($soal->teks_soal) ?></p>
+    .soal-tab.active {
+        background: #1e3a8a;
+        color: white;
+        font-weight: 700;
+        border-left: 4px solid #3b82f6;
+        padding: 1.1rem 0;
+    }
 
-                        <!-- textarea name 'jawaban[soal_id]' agar controller dapat array jawaban -->
-                        <textarea name="jawaban[<?= $soalId ?>]" id="editor-<?= $index ?>" class="form-control" rows="12"><?= Html::encode($prefill) ?></textarea>
+    .soal-tab:hover {
+        background: #1d4ed8;
+        color: #f8fafc;
+    }
 
-                        <!-- Output container -->
-                        <div id="output-<?= $index ?>" class="mt-3 p-2 border rounded bg-light"
-                            style="min-height:100px; font-family:monospace; white-space:pre-wrap;"></div>
+    .soal-content {
+        background: #1e293b;
+        border: 1px solid #334155;
+        padding: 0.7rem;
+        border-radius: 0.75rem;
+        color: #e2e8f0;
+    }
+
+    .CodeMirror {
+        border: 1px solid #475569;
+        border-radius: 6px;
+        height: 320px;
+        background: #0f172a;
+        color: #f1f5f9;
+    }
+
+    .output-box {
+        background: #0f172a;
+        color: #e2e8f0;
+        border: 1px solid #334155;
+        border-radius: 6px;
+        padding: 12px;
+        min-height: 120px;
+    }
+
+    .btn-success {
+        background: #16a34a;
+        border-color: #16a34a;
+    }
+
+    .btn-success:hover {
+        background: #15803d;
+    }
+
+    .bg-yellow-600 {
+        background-color: #ca8a04;
+        color: white;
+    }
+
+    .bg-yellow-600:hover {
+        background-color: #b45309;
+    }
+
+    .page-header {
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: #f1f5f9;
+    }
+
+    .text-gray-300 {
+        color: #d1d5db;
+    }
+
+    .text-gray-400 {
+        color: #94a3b8;
+    }
+
+    .layout-kanan {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+        background: #1e293b;
+    }
+
+    .sql-result-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 8px;
+        color: #e0e0e0;
+        background-color: #1e1e1e;
+        border: 1px solid #333;
+    }
+
+    .sql-result-table th,
+    .sql-result-table td {
+        border: 1px solid #333;
+        padding: 6px 10px;
+        text-align: left;
+    }
+
+    .sql-result-table th {
+        background-color: #2c2c2c;
+        color: #4fc3f7;
+    }
+
+    .sql-result-table tr:nth-child(even) {
+        background-color: #252525;
+    }
+</style>
+
+<div class="bg-gray-800 h-screen">
+    <?php if (!empty($soalList)): ?>
+
+        <div class="flex flex-row justify-between ">
+            <!-- Sebelah Kiri -->
+            <div class="col-md-3  d-flex flex-column justfiy-content-between">
+                <div class="p-3">
+                    <div style="padding: 5px; border: 1px solid #334155; border-radius: 6px; background: #fff; text-align: center; margin-bottom: 10px;">
+                        <div id="timer" style="font-weight: bold; font-size: 1.2rem; color:red;">Loading...</div>
+                    </div>
+                    <div class="list-group ">
+                        <?php foreach ($soalList as $index => $soal): ?>
+                            <button type="button"
+                                class="list-group-item soal-tab <?= $index === 0 ? 'active' : '' ?>"
+                                data-target="soal-<?= $index ?>">
+                                <div style="margin: 12px 0px;">
+                                    <strong>Soal <?= $index + 1 ?></strong>
+                                    <div class="smal px-2 text-sm  mt-1">
+                                        <?= Html::encode($soal->teks_soal, 0,) ?>
+                                    </div>
+                                </div>
+                            </button>
+                        <?php endforeach; ?>
+                    </div>
+                    <div class="text-center mt-2">
+                        <?= Html::a('<i class="bi bi-box-arrow-right"></i> Logout', ['site/logout'], [
+                            'class' => 'btn btn-danger w-75',
+                            'data' => [
+                                'confirm' => 'Yakin ingin logout?',
+                                'method' => 'post',
+                            ],
+                        ]) ?>
                     </div>
                 </div>
-            <?php endforeach; ?>
 
-            <div class="d-flex justify-content-between mt-2">
-                <?= Html::submitButton('Simpan Semua Jawaban', ['class' => 'btn btn-success', 'id' => 'save-all']) ?>
-                <?= Html::button('Run Soal Saat Ini', ['class' => 'btn btn-primary', 'id' => 'run-current']) ?>
+
             </div>
 
-            <?php ActiveForm::end(); ?>
-        </div>
-    </div>
+            <!-- Area pengerjaan -->
+            <!-- <div class="layout-kanan col-md-9 p-4"> -->
+            <div class="col-md-9 p-3">
+                <?php $form = ActiveForm::begin([
+                    'action' => ['pengerjaan/mulai', 'kode_soal' => Yii::$app->request->get('kode_soal')],
+                    'method' => 'post',
+                    'options' => ['id' => 'jawaban-form']
+                ]); ?>
 
-<?php else: ?>
-    <p style="color:red;">Soal tidak ditemukan.</p>
-<?php endif; ?>
+                <?php foreach ($soalList as $index => $soal):
+                    $soalId = $soal->id ?? $soal->soal_id;
+                    $prefill = $existingAnswers[$soalId] ?? '';
+                ?>
+                    <div id="soal-<?= $index ?>" class="soal-content " style="<?= $index === 0 ? '' : 'display:none;' ?>">
+                        <label class="text-gray-300 mb-2 fw-bold">Input:</label>
+                        <?php
+                        $type = (int) $soal->type; // pastikan jadi integer
+                        ?>
+                        <?php var_dump($type) ?>
+                        <?php if ($type === 1): ?>
+                            <!-- Jika type = 1, gunakan textarea -->
+                            <textarea name="jawaban[<?= $soalId ?>]" id="editor-<?= $index ?>" class="form-control"
+                                rows="5"><?= Html::encode($prefill) ?></textarea>
+                            <div class="mt-2">
+                                <label class="text-gray-300 mb-2 fw-bold">Output:</label>
+                                <div id="output-<?= $index ?>" class="output-box text-white"></div>
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-4">
+                                <?= Html::submitButton('<i class="bi bi-save"></i> Simpan Semua Jawaban', [
+                                    'class' => 'btn btn-success'
+                                ]) ?>
+                                <?= Html::button('<i class="bi bi-play-circle"></i> Jalankan SQL', [
+                                    'class' => 'btn bg-yellow-600 run-btn',
+                                    'data-index' => $index
+                                ]) ?>
+                            </div>
+
+
+                        <?php elseif ($type === 2): ?>
+                            <!-- Jika type = 2, gunakan input text biasa -->
+                            <input type="text" name="jawaban[<?= $soalId ?>]" id="editor-<?= $index ?>"
+                                class="form-control" value="<?= Html::encode($prefill) ?>">
+                            <div class="d-flex justify-content-between mt-4">
+                                <?= Html::submitButton('<i class="bi bi-save"></i> Simpan Semua Jawaban', [
+                                    'class' => 'btn btn-success'
+                                ]) ?>
+
+                            </div>
+                        <?php else: ?>
+                            <!-- Fallback kalau tipe tidak dikenali -->
+                            <textarea name="jawaban[<?= $soalId ?>]" id="editor-<?= $index ?>" class="form-control"
+                                rows="3" placeholder="Tipe soal tidak dikenali"><?= Html::encode($prefill) ?></textarea>
+                        <?php endif; ?>
+                    </div>
+                <?php endforeach; ?>
+
+                <?php ActiveForm::end(); ?>
+            </div>
+
+        </div>
+    <?php else: ?>
+        <div class="alert alert-danger text-center">Soal tidak ditemukan.</div>
+    <?php endif; ?>
+</div>
 
 <script>
     document.addEventListener("DOMContentLoaded", function() {
-        // Init CodeMirror editors for each textarea
         const editors = [];
         <?php foreach ($soalList as $index => $soal): ?>
-            editors[<?= $index ?>] = CodeMirror.fromTextArea(
-                document.getElementById("editor-<?= $index ?>"), {
-                    lineNumbers: true,
-                    mode: "text/x-sql",
-                    theme: "default"
-                }
-            );
+            <?php if ((int)$soal->type === 1): ?>
+                editors[<?= $index ?>] = CodeMirror.fromTextArea(
+                    document.getElementById("editor-<?= $index ?>"), {
+                        lineNumbers: true,
+                        mode: "text/x-sql",
+                        theme: "material-darker"
+                    }
+                );
+            <?php else: ?>
+                editors[<?= $index ?>] = {
+                    getValue: () => document.getElementById("editor-<?= $index ?>").value
+                };
+            <?php endif; ?>
         <?php endforeach; ?>
 
-        // tampilkan soal pertama
-        const soalContents = document.querySelectorAll('.soal-content');
-        if (soalContents.length > 0) soalContents[0].style.display = 'block';
+        // Navigasi antar soal
+        const soalTabs = document.querySelectorAll(".soal-tab");
+        const soalContents = document.querySelectorAll(".soal-content");
 
-        // navigasi soal
-        document.querySelectorAll(".soal-tab").forEach(btn => {
+        soalTabs.forEach((btn, i) => {
             btn.addEventListener("click", function() {
-                document.querySelectorAll(".soal-content").forEach(div => div.style.display = "none");
+                soalTabs.forEach(b => b.classList.remove("active"));
+                this.classList.add("active");
+
+                soalContents.forEach(div => div.style.display = "none");
                 document.getElementById(this.dataset.target).style.display = "block";
+                setTimeout(() => editors[i].refresh(), 100);
             });
         });
 
-        // sebelum submit form, sinkronkan semua editor ke textarea supaya POST kirim nilai terbaru
-        document.getElementById('jawaban-form').addEventListener('submit', function(e) {
-            for (let i = 0; i < editors.length; i++) {
-                const ta = document.getElementById('editor-' + i);
-                if (ta && editors[i]) ta.value = editors[i].getValue();
-            }
-            // biarkan form submit normal
+        // Simpan semua jawaban
+        document.getElementById('jawaban-form').addEventListener('submit', function() {
+            editors.forEach((ed, i) => {
+                document.getElementById('editor-' + i).value = ed.getValue();
+            });
         });
 
-        // Run saat tombol Run Soal Saat Ini diklik -> ambil editor yang sedang tampil
-        document.getElementById('run-current').addEventListener('click', function() {
-            // cari indeks soal yang sedang tampil
-            let visibleIndex = -1;
-            for (let i = 0; i < soalContents.length; i++) {
-                if (soalContents[i].style.display !== 'none') {
-                    visibleIndex = i;
-                    break;
-                }
-            }
-            if (visibleIndex === -1) return alert('Pilih soal dulu.');
+        // Jalankan SQL
+        document.querySelectorAll('.run-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const index = this.dataset.index;
+                const code = editors[index].getValue();
+                const outputDiv = document.getElementById('output-' + index);
 
-            // sinkronkan editor ke textarea
-            const ta = document.getElementById('editor-' + visibleIndex);
-            ta.value = editors[visibleIndex].getValue();
+                outputDiv.innerHTML = `<pre class="text-gray-400">Menjalankan SQL...\n\n${code}</pre>`;
 
-            // eksekusi via AJAX ke actionRun
-            const code = ta.value;
-            const outputDiv = document.getElementById('output-' + visibleIndex);
-            outputDiv.textContent = 'Running SQL...\n\n' + code;
-
-            fetch('<?= Url::to(['pengerjaan/run']) ?>', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded',
-                        'X-CSRF-Token': '<?= Yii::$app->request->csrfToken ?>'
-                    },
-                    body: new URLSearchParams({
-                        code
+                fetch('<?= Url::to(['pengerjaan/run']) ?>', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'X-CSRF-Token': '<?= Yii::$app->request->csrfToken ?>'
+                        },
+                        body: new URLSearchParams({
+                            code
+                        })
                     })
-                })
-                .then(r => r.json())
-                .then(data => {
-                    outputDiv.textContent = data.output;
-                })
-                .catch(err => {
-                    outputDiv.textContent = 'Error: ' + err;
-                });
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.data && data.data.length > 0) {
+                            // Buat tabel HTML dari hasil SELECT
+                            let html = `<p class="text-green-400">${data.output} (${data.rows} row)</p>`;
+                            html += `<table class="sql-result-table">
+                            <thead><tr>${Object.keys(data.data[0]).map(k => `<th>${k}</th>`).join('')}</tr></thead>
+                            <tbody>`;
+                            data.data.forEach(row => {
+                                html += `<tr>${Object.values(row).map(v => `<td>${v}</td>`).join('')}</tr>`;
+                            });
+                            html += "</tbody></table>";
+                            outputDiv.innerHTML = html;
+                        } else {
+                            outputDiv.innerHTML = `<pre class="text-green-400">${data.output}</pre>`;
+                        }
+                    })
+                    .catch(err => outputDiv.innerHTML = `<pre class="text-red-400">Error: ${err}</pre>`);
+            });
         });
     });
+
+
+
+
+    let waktuMulai = <?= $waktuMulai ?>;
+    let waktuSelesai = <?= $waktuSelesai ?>;
+    let now = <?= $waktuSekarang ?>;
+
+    function updateTimer() {
+        let timerEl = document.getElementById('timer');
+        let diff, message;
+
+        if (now < waktuMulai) {
+            diff = waktuMulai - now;
+            message = 'Mulai dalam';
+        } else if (now >= waktuMulai && now < waktuSelesai) {
+            diff = waktuSelesai - now;
+            message = '';
+        } else {
+            timerEl.innerText = 'Waktu Telah Habis';
+            clearInterval(timerInterval);
+            return;
+        }
+
+        let totalSeconds = Math.floor(diff / 1000);
+        let hours = Math.floor(totalSeconds / 3600);
+        let minutes = Math.floor((totalSeconds % 3600) / 60);
+        let seconds = totalSeconds % 60;
+
+        timerEl.innerText = message + '' +
+            String(hours).padStart(2, '0') + ':' +
+            String(minutes).padStart(2, '0') + ':' +
+            String(seconds).padStart(2, '0');
+
+        now += 1000; // increment waktu setiap detik
+    }
+
+    // tampil awal
+    updateTimer();
+    // update tiap detik
+    let timerInterval = setInterval(updateTimer, 1000);
 </script>

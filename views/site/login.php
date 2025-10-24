@@ -6,7 +6,7 @@ use yii\bootstrap5\Html;
 $this->title = 'Sistem Ujian Praktikum Berbasis Website';
 ?>
 
-<div class="min-h-screen flex flex-row bg-red-600" >
+<div class="min-h-screen flex flex-row bg-gray-800" >
     <!-- KIRI: Logo dan Deskripsi -->
     <div class="flex flex-col justify-center items-center  w-full lg:w-1/2 px-10 py-12">
         <img class="h-32 w-auto mb-6 drop-shadow-md" src="<?= Yii::getAlias('@web') ?>/images/logo.png" alt="Logo">
@@ -22,8 +22,6 @@ $this->title = 'Sistem Ujian Praktikum Berbasis Website';
     <div class="flex flex-col justify-center items-center  w-full lg:w-1/2 px-6 py-12">
         <div class="sm:mx-auto sm:w-full sm:max-w-md w-full">
             <div class="bg-white px-8 py-8 shadow-md rounded-2xl border border-gray-200 hover:shadow-xl transition duration-300">
-                <!-- <h2 class="text-center text-2xl font-semibold text-gray-800 mb-6">Gunakan NIM & Kode Soal Anda</h2> -->
-
                 <?php $form = ActiveForm::begin([
                     'id' => 'login-form',
                     'options' => ['class' => 'space-y-6'],
@@ -35,7 +33,7 @@ $this->title = 'Sistem Ujian Praktikum Berbasis Website';
 
                 <?= $form->field($model, 'nim')->textInput([
                     'autofocus' => true,
-                    'class' => 'block w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-3 text-gray-900 placeholder-gray-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:bg-white text-base transition duration-200',
+                    'class' => 'block w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-3 text-gray-900 placeholder-gray-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:bg-white text-base transition font-bold duration-200',
                     'placeholder' => 'Masukkan NIM Anda',
                 ]) ?>
 

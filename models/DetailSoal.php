@@ -53,6 +53,7 @@ class DetailSoal extends \yii\db\ActiveRecord
             'teks_soal' => 'Teks Soal',
             'skor_maks' => 'Skor Maks',
             'flag' => 'Flag',
+            'type' => 'Type',
             'nama_file' => 'Nama File',
             'data' => 'Data',
         ];

@@ -27,8 +27,9 @@ $config = [
                 'httpOnly' => true,
             ],
             'loginUrl' => ['site/login'], // kalau belum login otomatis redirect ke sini
-
         ],
+        'timeZone' => 'Asia/Jakarta',
+
         'session' => [
             'name' => 'advanced-mhs', // kasih nama unik untuk PHP session
         ],
