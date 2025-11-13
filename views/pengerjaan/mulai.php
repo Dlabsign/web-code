@@ -27,6 +27,8 @@ $jadwal = Jadwal::find()
 $waktuMulai = strtotime($jadwal->tanggal_jadwal . ' ' . $jadwal->waktu_mulai) * 1000;
 $waktuSelesai = strtotime($jadwal->tanggal_jadwal . ' ' . $jadwal->waktu_selesai) * 1000;
 $waktuSekarang = time() * 1000;
+
+$data_from_url = Yii::$app->request->get('data');
 ?>
 
 <style>
@@ -74,25 +76,25 @@ $waktuSekarang = time() * 1000;
         color: #e2e8f0;
     }
 
- .CodeMirror {
-    border: 1px solid #475569;
-    border-radius: 6px;
-    height: 320px;
-    background: #0f172a;
-    color: white;
-}
+    .CodeMirror {
+        border: 1px solid #475569;
+        border-radius: 6px;
+        height: 320px;
+        background: #0f172a;
+        color: white;
+    }
 
-/* Tambahan agar teks di dalam editor juga putih */
-.CodeMirror-lines,
-.CodeMirror pre,
-.CodeMirror span {
-    color: white !important;
-}
+    /* Tambahan agar teks di dalam editor juga putih */
+    .CodeMirror-lines,
+    .CodeMirror pre,
+    .CodeMirror span {
+        color: white !important;
+    }
 
-/* Kursor juga putih */
-.CodeMirror-cursor {
-    border-left: 1px solid white !important;
-}
+    /* Kursor juga putih */
+    .CodeMirror-cursor {
+        border-left: 1px solid white !important;
+    }
 
     .output-box {
         background: #0f172a;
@@ -207,11 +209,14 @@ $waktuSekarang = time() * 1000;
 
             </div>
 
-            <!-- Area pengerjaan -->
-            <!-- <div class="layout-kanan col-md-9 p-4"> -->
             <div class="col-md-9 p-3">
-                <?php $form = ActiveForm::begin([
-                    'action' => ['pengerjaan/mulai', 'kode_soal' => Yii::$app->request->get('kode_soal')],
+
+                <?php
+                $form = ActiveForm::begin([
+                    'action' => [
+                        'pengerjaan/mulai',
+                        'data' => $data_from_url // <-- Ini adalah perbaikannya
+                    ],
                     'method' => 'post',
                     'options' => ['id' => 'jawaban-form']
                 ]); ?>

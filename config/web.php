@@ -55,7 +55,9 @@ $config = [
         'urlManager' => [
             'enablePrettyUrl' => true,
             'showScriptName' => false,
-            'rules' => [],
+            'rules' => [
+                'pengerjaan/mulai/<data:[\w\-~_]+>' => 'pengerjaan/mulai',
+            ],
         ],
     ],
     'params' => $params,
