@@ -11,6 +11,8 @@ $this->registerCssFile('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5
 $this->registerJsFile('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/codemirror.min.js', ['depends' => [\yii\web\JqueryAsset::class]]);
 $this->registerJsFile('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/mode/sql/sql.min.js', ['depends' => [\yii\web\JqueryAsset::class]]);
 $this->registerJsFile('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.14/mode/clike/clike.min.js', ['depends' => [\yii\web\JqueryAsset::class]]);
+$this->registerCssFile('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/theme/material-darker.min.css');
+
 
 date_default_timezone_set('Asia/Jakarta');
 
@@ -28,7 +30,7 @@ $waktuMulai = strtotime($jadwal->tanggal_jadwal . ' ' . $jadwal->waktu_mulai) * 
 $waktuSelesai = strtotime($jadwal->tanggal_jadwal . ' ' . $jadwal->waktu_selesai) * 1000;
 $waktuSekarang = time() * 1000;
 
-$data_from_url = Yii::$app->request->get('data');
+// $data_from_url = Yii::$app->request->get('data');
 ?>
 
 <style>
@@ -88,7 +90,7 @@ $data_from_url = Yii::$app->request->get('data');
     .CodeMirror-lines,
     .CodeMirror pre,
     .CodeMirror span {
-        color: white !important;
+        /* color: white !important; */
     }
 
     /* Kursor juga putih */
@@ -98,7 +100,7 @@ $data_from_url = Yii::$app->request->get('data');
 
     .output-box {
         background: #0f172a;
-        color: #e2e8f0;
+        /* color: #e2e8f0; */
         border: 1px solid #334155;
         border-radius: 6px;
         padding: 12px;
@@ -215,7 +217,9 @@ $data_from_url = Yii::$app->request->get('data');
                 $form = ActiveForm::begin([
                     'action' => [
                         'pengerjaan/mulai',
-                        'data' => $data_from_url // <-- Ini adalah perbaikannya
+                        'soal_id' => $soal->id ?? $soal->soal_id,
+                        'kode_soal' => $soal->kode_soal
+                        // 'data' => $data_from_url // <-- Ini adalah perbaikannya
                     ],
                     'method' => 'post',
                     'options' => ['id' => 'jawaban-form']
@@ -242,9 +246,9 @@ $data_from_url = Yii::$app->request->get('data');
                                 <div class="mt-2">
                                     <label class="text-gray-300 mb-2 fw-bold">Output:</label>
                                     <?php if ($bahasa === 1): ?>
-                                        <div id="output-sql-<?= $index ?>" class="output-box text-white"></div>
+                                        <div id="output-sql-<?= $index ?>" class="output-box "></div>
                                     <?php else: ?>
-                                        <div id="output-cpp-<?= $index ?>" class="output-box text-white"></div>
+                                        <div id="output-cpp-<?= $index ?>" class="output-box "></div>
                                     <?php endif; ?>
                                 </div>
 

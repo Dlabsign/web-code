@@ -48,42 +48,13 @@ $this->title = 'Peraturan Praktikum';
             </div>
             <div class="text-center mt-5">
                 <?php if ($soal): ?>
-                    <!-- <?= Html::a(
-                                '<i class="bi bi-play-circle me-2"></i>Mulai Praktikum',
-                                ['pengerjaan/mulai', 'soal_id' => $soal->id ?? $soal->soal_id, 'kode_soal' => $soal->kode_soal],
-                                ['class' => 'flex w-full justify-center rounded-lg bg-amber-500 px-6 py-3 text-base font-semibold text-white shadow-sm hover:bg-amber-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-600 transition duration-200']
-                            ) ?> -->
-                    <?php
-
-                    // 1. Siapkan data
-                    $id_soal_asli = $soal->id ?? $soal->soal_id ?? null;
-                    $dataToEncrypt = [
-                        'kode' => $soal->kode_soal,
-                        'id'   => $id_soal_asli
-                    ];
-
-                    // 2. Ubah array jadi string JSON
-                    $jsonString = json_encode($dataToEncrypt);
-
-                    // 3. Enkripsi string JSON
-                    $encrypted = Yii::$app->security->encryptByKey($jsonString, 'sistemlab');
-
-                    // 4. BARU: Buat string aman untuk URL
-                    //    (Ganti '+', '/', '=' dengan karakter yang diizinkan oleh regex baru kita)
-                    $urlSafeData = strtr($encrypted, '+/=', '-_~');
-
-                    // 5. Buat link dengan data yang sudah aman
-                    echo Html::a(
+                    <?= Html::a(
                         '<i class="bi bi-play-circle me-2"></i>Mulai Praktikum',
-                        [
-                            'pengerjaan/mulai',
-                            'data' => $urlSafeData // <-- Gunakan data yang sudah URL-safe
-                        ],
-                        [
-                            'class' => 'flex w-full justify-center rounded-lg bg-amber-500 px-6 py-3 text-base font-semibold text-white shadow-sm hover:bg-amber-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-600 transition duration-200'
-                        ]
-                    );
-                    ?>
+                        ['pengerjaan/mulai', 'soal_id' => $soal->id ?? $soal->soal_id, 'kode_soal' => $soal->kode_soal],
+                        ['class' => 'flex w-full justify-center rounded-lg bg-amber-500 px-6 py-3 text-base font-semibold text-white shadow-sm hover:bg-amber-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-600 transition duration-200']
+                    ) ?>
+
+
                 <?php else: ?>
                     <p class="text-danger fw-bold">Soal tidak ditemukan.</p>
                 <?php endif; ?>
