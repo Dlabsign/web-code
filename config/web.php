@@ -15,6 +15,8 @@ $config = [
         'request' => [
             // !!! insert a secret key in the following (if it is empty) - this is required by cookie validation
             'cookieValidationKey' => 'Hjpzg3qYsvjg8krzaXL2uUTpR_GLprhP',
+            // use an app-specific CSRF param to avoid collisions with other apps on same host
+            'csrfParam' => '_csrf-mhs',
         ],
         'cache' => [
             'class' => 'yii\caching\FileCache',

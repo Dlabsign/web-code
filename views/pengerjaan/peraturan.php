@@ -20,10 +20,10 @@ $this->title = 'Peraturan Praktikum';
                                 <strong>NIM:</strong> <?= Html::encode(Yii::$app->user->identity->nim ?? '-') ?>
                             </li>
                             <li class="list-group-item">
-                                <strong>Sesi:</strong> <?= Html::encode($Detail->jadwal->sesi ?? '-') ?>
+                                <strong>Sesi:</strong> <?= Html::encode($soal->jadwal->sesi ?? '-') ?>
                             </li>
                             <li class="list-group-item">
-                                <strong>Kode Soal:</strong> <?= Html::encode($Detail->kode_soal ?? '-') ?>
+                                <strong>Kode Soal:</strong> <?= Html::encode($soal->kode_soal ?? '-') ?>
                             </li>
                         </ul>
                     </div>
@@ -37,7 +37,8 @@ $this->title = 'Peraturan Praktikum';
                         <ol class="text-lg">
                             <li>1. Sebelum memasuki ruangan, harap mengumpulkan laporan terlebih dahulu.</li>
                             <li>2. Kerjakan soal dengan teliti.</li>
-                            <li>3. Peserta ujian diharapkan memasuki ruangan 10 menit sebelum waktu pelaksanaan dimulai.</li>
+                            <li>3. Peserta ujian diharapkan memasuki ruangan 10 menit sebelum waktu pelaksanaan dimulai.
+                            </li>
                             <li>4. Dilarang menggunakan <b>ChatGPT</b> atau sejenisnya.</li>
                             <li>5. Dilarang membuka handphone, kecuali ada panggilan darurat.</li>
                             <li>6. Segala bentuk kecurangan akan berakibat pada nilai akhir praktikum.</li>
@@ -50,7 +51,7 @@ $this->title = 'Peraturan Praktikum';
                 <?php if ($soal): ?>
                     <?= Html::a(
                         '<i class="bi bi-play-circle me-2"></i>Mulai Praktikum',
-                        ['pengerjaan/mulai', 'soal_id' => $soal->id ?? $soal->soal_id, 'kode_soal' => $soal->kode_soal],
+                        ['pengerjaan/mulai', 'token' => $token ?? ""],
                         ['class' => 'flex w-full justify-center rounded-lg bg-amber-500 px-6 py-3 text-base font-semibold text-white shadow-sm hover:bg-amber-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-600 transition duration-200']
                     ) ?>
 

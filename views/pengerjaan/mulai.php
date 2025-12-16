@@ -217,9 +217,7 @@ $waktuSekarang = time() * 1000;
                 $form = ActiveForm::begin([
                     'action' => [
                         'pengerjaan/mulai',
-                        'soal_id' => $soal->id ?? $soal->soal_id,
-                        'kode_soal' => $soal->kode_soal
-                        // 'data' => $data_from_url // <-- Ini adalah perbaikannya
+                        'token' => $token ?? Yii::$app->request->get('token')
                     ],
                     'method' => 'post',
                     'options' => ['id' => 'jawaban-form']

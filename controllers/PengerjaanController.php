@@ -13,6 +13,7 @@ use yii\web\Response;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use yii\helpers\Json;
 
 /**
  * PengerjaanController implements the CRUD actions for Pengerjaan model.
@@ -68,9 +69,17 @@ class PengerjaanController extends Controller
         // Kirim ke layout (untuk navbar)
         Yii::$app->view->params['soal'] = $soal;
 
+        // Buat token terenkripsi untuk link supaya URL tidak menampilkan id/kode secara terang-terangan
+        $params = [
+            'kode_soal' => $soal->kode_soal,
+            'soal_id' => $soal->id,
+        ];
+        $token = base64_encode(Yii::$app->security->encryptByPassword(Json::encode($params), $this->secretKey));
+
         // Kirim ke view
         return $this->render('peraturan', [
             'soal' => $soal,
+            'token' => $token,
         ]);
     }
 
@@ -358,13 +367,139 @@ class PengerjaanController extends Controller
     // }
 
 
-    public function actionMulai($kode_soal, $soal_id = null)
+    // public function actionMulai($kode_soal, $soal_id = null)
+    // {
+
+
+    //     $mahasiswa = \app\models\Mahasiswa::findOne(Yii::$app->user->id);
+    //     if (!$mahasiswa) {
+    //         throw new \yii\web\NotFoundHttpException("Mahasiswa tidak ditemukan.");
+    //     }
+    //     // Ambil semua soal
+    //     $soalList = \app\models\DetailSoal::find()
+    //         ->where(['kode_soal' => $kode_soal])
+    //         ->orderBy(['id' => SORT_ASC])
+    //         ->all();
+
+    //     if (empty($soalList)) {
+    //         throw new \yii\web\NotFoundHttpException("Soal tidak ditemukan untuk kode soal ini.");
+    //     }
+
+    //     $soalPertama = reset($soalList);
+    //     $this->view->params['soal'] = $soalPertama;
+
+    //     // ==== PROSES SIMPAN JAWABAN ====
+    //     if (Yii::$app->request->isPost) {
+    //         $jawabanArr = Yii::$app->request->post('jawaban', []);
+    //         $jumlahSoal = count($soalList);
+    //         $jumlahTerisi = 0;
+    //         $totalDisimpan = 0;
+
+    //         foreach ($soalList as $soal) {
+    //             $idSoal = $soal->id;
+    //             $jawabanTeks = trim($jawabanArr[$idSoal] ?? '');
+
+    //             // Hitung jumlah yang diisi
+    //             if ($jawabanTeks !== '') {
+    //                 $jumlahTerisi++;
+
+    //                 // Simpan atau update jawaban
+    //                 $p = \app\models\Pengerjaan::findOne([
+    //                     'mahasiswa_id' => $mahasiswa->id,
+    //                     'soal_id' => $idSoal,
+    //                 ]);
+
+    //                 if (!$p) {
+    //                     $p = new \app\models\Pengerjaan();
+    //                     $p->mahasiswa_id = $mahasiswa->id;
+    //                     $p->soal_id = $idSoal;
+    //                     $p->kode_soal = $kode_soal;
+    //                 }
+
+    //                 $p->jawaban_teks = $jawabanTeks;
+    //                 date_default_timezone_set('Asia/Jakarta');
+    //                 $p->waktu_pengumpulan = date('Y-m-d H:i:s');
+
+    //                 if ($p->save(false)) {
+    //                     $totalDisimpan++;
+    //                 }
+    //             }
+    //         }
+
+    //         // Beri notifikasi sesuai kondisi
+    //         if ($jumlahTerisi < $jumlahSoal) {
+    //             Yii::$app->session->setFlash(
+    //                 'warning',
+    //                 'Beberapa soal belum dijawab (' . ($jumlahSoal - $jumlahTerisi) . ' soal belum dijawab). ' .
+    //                     'Jawaban yang sudah diisi telah disimpan.'
+    //             );
+    //         } else {
+    //             Yii::$app->session->setFlash(
+    //                 'success',
+    //                 'Semua jawaban berhasil disimpan (' . $totalDisimpan . ' soal).'
+    //             );
+    //         }
+
+    //         return $this->redirect(['pengerjaan/mulai', 'kode_soal' => $kode_soal, 'soal_id' => $soal_id]);
+    //     }
+
+    //     // ==== PREFILL JAWABAN ====
+    //     $existingAnswers = [];
+    //     $saved = \app\models\Pengerjaan::find()
+    //         ->where(['mahasiswa_id' => $mahasiswa->id, 'kode_soal' => $kode_soal])
+    //         ->all();
+
+    //     foreach ($saved as $row) {
+    //         $existingAnswers[(int)$row->soal_id] = $row->jawaban_teks;
+    //     }
+
+    //     // ==== DEFAULT SOAL YANG AKTIF ====
+    //     if ($soal_id === null && !empty($soalList)) {
+    //         $soal_id = $soalPertama->id;
+    //     }
+
+    //     return $this->render('mulai', [
+    //         'model' => new \app\models\Pengerjaan(),
+    //         'soalList' => $soalList,
+    //         'existingAnswers' => $existingAnswers,
+    //     ]);
+    // }
+
+    private $secretKey = 'kunci_rahasia_tugas_akhir_anda';
+
+    public function actionMulai($token)
     {
+        // ==== 1. PROSES DEKRIPSI TOKEN ====
+        try {
+            // Decode Base64 dulu, baru Decrypt
+            $decryptedData = Yii::$app->security->decryptByPassword(base64_decode($token), $this->secretKey);
+
+            if ($decryptedData === false) {
+                throw new \Exception("Gagal mendekripsi data.");
+            }
+
+            // Ubah JSON string kembali menjadi Array
+            $params = Json::decode($decryptedData);
+
+            // Ambil variabel dari hasil dekripsi
+            $kode_soal = $params['kode_soal'] ?? null;
+            $soal_id = $params['soal_id'] ?? null;
+
+            if (!$kode_soal) {
+                throw new \yii\web\NotFoundHttpException("Data token tidak lengkap.");
+            }
+
+        } catch (\Exception $e) {
+            throw new \yii\web\BadRequestHttpException("Token URL tidak valid atau sudah kadaluarsa.");
+        }
+
+        // ==== LOGIKA ASLI ANDA DI BAWAH INI (TIDAK BANYAK BERUBAH) ====
 
         $mahasiswa = \app\models\Mahasiswa::findOne(Yii::$app->user->id);
         if (!$mahasiswa) {
             throw new \yii\web\NotFoundHttpException("Mahasiswa tidak ditemukan.");
         }
+
         // Ambil semua soal
         $soalList = \app\models\DetailSoal::find()
             ->where(['kode_soal' => $kode_soal])
@@ -389,11 +524,8 @@ class PengerjaanController extends Controller
                 $idSoal = $soal->id;
                 $jawabanTeks = trim($jawabanArr[$idSoal] ?? '');
 
-                // Hitung jumlah yang diisi
                 if ($jawabanTeks !== '') {
                     $jumlahTerisi++;
-
-                    // Simpan atau update jawaban
                     $p = \app\models\Pengerjaan::findOne([
                         'mahasiswa_id' => $mahasiswa->id,
                         'soal_id' => $idSoal,
@@ -416,21 +548,21 @@ class PengerjaanController extends Controller
                 }
             }
 
-            // Beri notifikasi sesuai kondisi
             if ($jumlahTerisi < $jumlahSoal) {
-                Yii::$app->session->setFlash(
-                    'warning',
-                    'Beberapa soal belum dijawab (' . ($jumlahSoal - $jumlahTerisi) . ' soal belum dijawab). ' .
-                        'Jawaban yang sudah diisi telah disimpan.'
-                );
+                Yii::$app->session->setFlash('warning', 'Beberapa soal belum dijawab. Jawaban tersimpan.');
             } else {
-                Yii::$app->session->setFlash(
-                    'success',
-                    'Semua jawaban berhasil disimpan (' . $totalDisimpan . ' soal).'
-                );
+                Yii::$app->session->setFlash('success', 'Semua jawaban berhasil disimpan.');
             }
 
-            return $this->redirect(['pengerjaan/mulai', 'kode_soal' => $kode_soal, 'soal_id' => $soal_id]);
+            // ==== MODIFIKASI REDIRECT (ENKRIPSI ULANG) ====
+            // Kita harus mengenkripsi lagi parameter untuk redirect
+            $newParams = [
+                'kode_soal' => $kode_soal,
+                'soal_id' => $soal_id // Menggunakan ID yang sedang aktif
+            ];
+            $newToken = base64_encode(Yii::$app->security->encryptByPassword(Json::encode($newParams), $this->secretKey));
+
+            return $this->redirect(['pengerjaan/mulai', 'token' => $newToken]);
         }
 
         // ==== PREFILL JAWABAN ====
@@ -440,7 +572,7 @@ class PengerjaanController extends Controller
             ->all();
 
         foreach ($saved as $row) {
-            $existingAnswers[(int)$row->soal_id] = $row->jawaban_teks;
+            $existingAnswers[(int) $row->soal_id] = $row->jawaban_teks;
         }
 
         // ==== DEFAULT SOAL YANG AKTIF ====
@@ -452,6 +584,10 @@ class PengerjaanController extends Controller
             'model' => new \app\models\Pengerjaan(),
             'soalList' => $soalList,
             'existingAnswers' => $existingAnswers,
+            // Kirim token juga ke view jika diperlukan untuk link navigasi (next/prev)
+            'currentKodeSoal' => $kode_soal,
+            'secretKey' => $this->secretKey, // Hati-hati mengirim ini, sebaiknya buat helper di View
+            'token' => $token,
         ]);
     }
 
